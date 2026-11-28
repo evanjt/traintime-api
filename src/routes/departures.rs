@@ -8,12 +8,12 @@ use worker::console_log;
 use crate::cache::{self, Cached};
 use crate::ojp::unix_now;
 use traintime_core::ojp::{drop_departed, FlatDeparture};
-use crate::source::fetch_departures_for;
+use crate::source::{fetch_departures_for, refresh_after_response};
 use crate::routes::{respond, respond_error};
 use crate::AppState;
 use traintime_core::region::region_for_station_id;
 use traintime_core::favourites::parse_favourites;
-use traintime_core::{departures_body, departures_on_failure, stale_opt_in};
+use traintime_core::{departures_body, departures_on_failure, serves_while_revalidating, stale_opt_in};
 
 #[derive(Deserialize)]
 pub struct DeparturesQuery {
@@ -55,6 +55,12 @@ pub async fn handle_departures(
         Cached::Fresh(v) => {
             console_log!("CACHE HIT {}", cache_key);
             cache = CacheStatus::Hit;
+            (parse(&v, cache), None)
+        }
+        Cached::Stale(v, age) if serves_while_revalidating(region.source, age) => {
+            console_log!("CACHE REFRESH {} {}s", cache_key, age);
+            cache = CacheStatus::Hit;
+            refresh_after_response(&state, region, &station_id, &cache_key, fetch_limit);
             (parse(&v, cache), None)
         }
         cached => {

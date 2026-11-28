@@ -20,7 +20,7 @@ pub mod upstream;
 
 pub use auth::ApiKeys;
 pub use cache::{
-    classify, departures_body, departures_on_failure, departures_stale_window_secs, mark_stale, stale_max_age_secs, stale_opt_in, CachedPayload, Freshness,
+    classify, departures_body, departures_on_failure, departures_stale_window_secs, mark_stale, serves_while_revalidating, stale_max_age_secs, stale_opt_in, CachedPayload, Freshness,
     StaleDepartures, DEPARTURES_STALE_MAX_AGE_SECS, STALE_MAX_AGE_SECS,
 };
 pub use error::CoreError;

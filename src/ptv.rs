@@ -4,7 +4,7 @@ use worker::console_log;
 
 use crate::upstream::{request_failed, timed};
 use traintime_core::ojp::FlatDeparture;
-use traintime_core::ptv::{credentials, departures_url, merge, parse_departures};
+use traintime_core::ptv::{credentials, departure_urls, merge, parse_departures};
 use traintime_core::UpstreamError;
 
 /// Same parser as the OJP path, for the same reason.
@@ -21,10 +21,8 @@ pub async fn fetch_departures(
     limit: u32,
 ) -> Result<Vec<FlatDeparture>, UpstreamError> {
     let (devid, key) = credentials(devid.map(str::to_string), key.map(str::to_string))?;
-    let calls = asked.iter().map(|(rt, stop_id)| {
-        let url = departures_url(endpoint, *rt, stop_id, limit, &devid, &key);
-        async move { fetch_one(&url, *rt, stop_id).await }
-    });
+    let urls = departure_urls(endpoint, asked, &devid, &key);
+    let calls = asked.iter().zip(urls).map(|((rt, stop_id), url)| async move { fetch_one(&url, *rt, stop_id).await });
     merge(join_all(calls).await, limit)
 }
 
@@ -38,10 +36,10 @@ async fn fetch_one(url: &str, route_type: u8, stop_id: &str) -> Result<Vec<FlatD
 
     let mut resp = timed(worker::Fetch::Request(req).send()).await?;
     let status = resp.status_code();
-    // The URL carries the devid and signature, so only the stop is logged.
+    let body = resp.text().await;
+    // The URL carries the devid and signature, so only the stop is logged. The
+    // time includes the body, which is most of it at a busy station.
     console_log!("PTV {}/{} {} {}ms", route_type, stop_id, status, (js_sys::Date::new_0().get_time() - start) as u64);
     UpstreamError::check_status(status)?;
-
-    let body = resp.text().await.map_err(request_failed)?;
-    parse_departures(&body, route_type, iso_to_ms)
+    parse_departures(&body.map_err(request_failed)?, route_type, iso_to_ms)
 }

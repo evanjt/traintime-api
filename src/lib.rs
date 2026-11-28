@@ -34,6 +34,8 @@ pub struct AppState {
     pub ptv_devid: Option<String>,
     pub ptv_key: Option<String>,
     pub cache_ttl: u64,
+    /// Holds a refresh fetched after the response has gone.
+    pub ctx: Arc<Context>,
 }
 
 fn router(state: AppState) -> Router {
@@ -100,7 +102,7 @@ fn optional_secret(env: &Env, name: &str) -> Option<String> {
 }
 
 #[event(fetch)]
-async fn fetch(req: HttpRequest, env: Env, _ctx: Context) -> Result<AxumResponse> {
+async fn fetch(req: HttpRequest, env: Env, ctx: Context) -> Result<AxumResponse> {
     let method = req.method().clone();
     let path = req.uri().path().to_string();
 
@@ -190,6 +192,7 @@ async fn fetch(req: HttpRequest, env: Env, _ctx: Context) -> Result<AxumResponse
         ptv_devid,
         ptv_key,
         cache_ttl,
+        ctx: Arc::new(ctx),
     };
 
     // Route the request

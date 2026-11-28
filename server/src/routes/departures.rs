@@ -5,7 +5,7 @@ use serde::Deserialize;
 use traintime_core::CacheStatus;
 
 use crate::fetch::Fetched;
-use crate::source::fetch_departures_for;
+use crate::source::station_list;
 use crate::routes::{respond, respond_error};
 use crate::state::AppState;
 use traintime_core::favourites::parse_favourites;
@@ -47,13 +47,7 @@ pub async fn handle_departures(
     let fetch_limit = 50u32;
     let region = region_for_station_id(&station_id);
     let cache_key = format!("departures:{station_id}:{fetch_limit}");
-    let fetched = state
-        .inflight
-        .cached(&state.cache, &cache_key, state.cache_ttl, || async {
-            let deps = fetch_departures_for(&state, region, &station_id, fetch_limit).await?;
-            Ok(serde_json::to_string(&deps).unwrap_or_default())
-        })
-        .await;
+    let fetched = station_list(&state, region, &station_id, &cache_key, fetch_limit).await;
     let mut cache = fetched.cache_status();
     let (json, stale) = match fetched {
         Fetched::Fresh(v) | Fetched::Cached(v) => (v, None),

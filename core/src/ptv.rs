@@ -15,6 +15,11 @@ pub const METRO: u8 = 0;
 pub const TRAM: u8 = 1;
 pub const V_LINE: u8 = 3;
 
+/// `max_results` per request. PTV applies it per route and direction, so 10
+/// fills the apps' 20-row board at a one-line stop, and a busy station asking
+/// for more answers in seconds with hundreds of rows it throws away.
+pub const PER_ROUTE: u32 = 10;
+
 /// PTV signs with HMAC-SHA1. Written here because this crate takes no
 /// dependency beyond serde and regex, which keeps it building for wasm.
 fn sha1(message: &[u8]) -> [u8; 20] {
@@ -96,6 +101,14 @@ pub fn departures_url(endpoint: &str, route_type: u8, stop_id: &str, limit: u32,
     let path = departures_path(route_type, stop_id, limit, devid);
     let sig = signature(&path, key);
     format!("{}{path}&signature={sig}", endpoint.trim_end_matches('/'))
+}
+
+/// One signed URL per (route type, stop), in the order asked.
+pub fn departure_urls(endpoint: &str, asked: &[(u8, String)], devid: &str, key: &str) -> Vec<String> {
+    asked
+        .iter()
+        .map(|(rt, stop)| departures_url(endpoint, *rt, stop, PER_ROUTE, devid, key))
+        .collect()
 }
 
 /// The route types to ask for a station of the given mode. A train station may
@@ -260,13 +273,28 @@ where
 /// stop does not serve may fail while another answers, so only all failing is
 /// an outage. A run two of the stops both report is kept once.
 pub fn merge(answers: Vec<Result<Vec<FlatDeparture>, UpstreamError>>, limit: u32) -> Result<Vec<FlatDeparture>, UpstreamError> {
+    merge_capped(answers, limit, PER_ROUTE)
+}
+
+/// `merge` for answers asked with `cap` per route and direction. A line and
+/// destination that came back full may have more rows PTV left out, so the
+/// board ends at the earliest last row of any full one.
+fn merge_capped(
+    answers: Vec<Result<Vec<FlatDeparture>, UpstreamError>>,
+    limit: u32,
+    cap: u32,
+) -> Result<Vec<FlatDeparture>, UpstreamError> {
     let mut rows = Vec::new();
     let mut first_error = None;
     let mut answered = false;
+    let mut horizon: Option<i64> = None;
     for answer in answers {
         match answer {
             Ok(mut part) => {
                 answered = true;
+                if let Some(end) = full_line_end(&part, cap) {
+                    horizon = Some(horizon.map_or(end, |h| h.min(end)));
+                }
                 rows.append(&mut part);
             }
             Err(e) => {
@@ -277,10 +305,25 @@ pub fn merge(answers: Vec<Result<Vec<FlatDeparture>, UpstreamError>>, limit: u32
     if !answered {
         return Err(first_error.unwrap_or_else(|| UpstreamError::Unparseable("no route types to ask".into())));
     }
+    if let Some(end) = horizon {
+        rows.retain(|r| r.departure <= end);
+    }
     rows.sort_by(|a, b| (a.departure, &a.category, &a.number, &a.to).cmp(&(b.departure, &b.category, &b.number, &b.to)));
     rows.dedup_by(|a, b| a.departure == b.departure && a.number == b.number && a.to == b.to && a.category == b.category);
     rows.truncate(limit as usize);
     Ok(rows)
+}
+
+/// The earliest last departure among the lines and destinations of one answer
+/// that reached `cap` rows.
+fn full_line_end(rows: &[FlatDeparture], cap: u32) -> Option<i64> {
+    let mut lines: HashMap<(&str, &str), (u32, i64)> = HashMap::new();
+    for r in rows {
+        let e = lines.entry((r.number.as_str(), r.to.as_str())).or_insert((0, r.departure));
+        e.0 += 1;
+        e.1 = e.1.max(r.departure);
+    }
+    lines.values().filter(|(n, _)| *n >= cap).map(|(_, last)| *last).min()
 }
 
 /// `PTV_DEVID` and `PTV_KEY`. Without them a Victorian station answers 503 like
@@ -536,6 +579,79 @@ mod tests {
         let a = parse_departures(TRAMS, TRAM, iso_to_ms).unwrap();
         let b = parse_departures(TRAMS, TRAM, iso_to_ms).unwrap();
         assert_eq!(merge(vec![Ok(a), Ok(b)], 50).unwrap().len(), 2);
+    }
+
+    fn row(minute: i64, number: &str, to: &str) -> FlatDeparture {
+        FlatDeparture {
+            to: to.into(),
+            category: "Tram".into(),
+            number: number.into(),
+            departure: at(9, minute, 0),
+            delay: None,
+            platform: String::new(),
+            platform_changed: false,
+            train_number: None,
+            operator_ref: None,
+            cancelled: false,
+        }
+    }
+
+    #[test]
+    fn every_request_asks_the_per_route_cap() {
+        let asked = vec![(METRO, "1071".to_string()), (V_LINE, "1071".to_string())];
+        let urls = departure_urls("http://stub", &asked, DEVID, KEY);
+        assert_eq!(urls.len(), 2);
+        assert!(urls.iter().all(|u| u.contains(&format!("max_results={PER_ROUTE}&"))));
+        assert_eq!(urls[1], departures_url("http://stub", V_LINE, "1071", PER_ROUTE, DEVID, KEY));
+    }
+
+    // Scenario: line 96 runs every 3 minutes and hits the cap of 3 by 09:06,
+    // while line 30 has room left and reaches 09:20.
+    // Expected behaviour: the board ends at 09:06, so no 96 is missing from
+    // what it shows.
+    #[test]
+    fn a_line_at_the_cap_ends_the_board_at_its_last_row() {
+        let answer = vec![
+            row(0, "96", "St Kilda Beach"),
+            row(3, "96", "St Kilda Beach"),
+            row(5, "30", "St Vincents Plaza"),
+            row(6, "96", "St Kilda Beach"),
+            row(20, "30", "St Vincents Plaza"),
+        ];
+        let rows = merge_capped(vec![Ok(answer)], 50, 3).unwrap();
+        let board: Vec<(i64, &str)> = rows.iter().map(|r| (r.departure, r.number.as_str())).collect();
+        assert_eq!(board, vec![(at(9, 0, 0), "96"), (at(9, 3, 0), "96"), (at(9, 5, 0), "30"), (at(9, 6, 0), "96")]);
+    }
+
+    #[test]
+    fn a_board_with_no_line_at_the_cap_is_not_cut() {
+        let answer = vec![row(0, "96", "St Kilda Beach"), row(3, "96", "St Kilda Beach"), row(40, "30", "St Vincents Plaza")];
+        assert_eq!(merge_capped(vec![Ok(answer)], 50, 3).unwrap().len(), 3);
+    }
+
+    // The cap is per route and direction in each answer, so St Kilda Beach is
+    // full at 09:06 even though line 96 as a whole has a row at 09:09.
+    #[test]
+    fn the_cap_counts_each_direction_apart() {
+        let answer = vec![
+            row(0, "96", "St Kilda Beach"),
+            row(2, "96", "East Brunswick"),
+            row(3, "96", "St Kilda Beach"),
+            row(6, "96", "St Kilda Beach"),
+            row(9, "96", "East Brunswick"),
+        ];
+        let rows = merge_capped(vec![Ok(answer)], 50, 3).unwrap();
+        assert_eq!(rows.last().unwrap().departure, at(9, 6, 0));
+        assert_eq!(rows.len(), 4);
+    }
+
+    // Two stops of a merged tram stop are two answers: a direction full in one
+    // is not added to the same direction's rows in the other.
+    #[test]
+    fn the_cap_counts_each_answer_apart() {
+        let a = vec![row(0, "96", "St Kilda Beach"), row(3, "96", "St Kilda Beach")];
+        let b = vec![row(1, "96", "St Kilda Beach"), row(30, "96", "St Kilda Beach")];
+        assert_eq!(merge_capped(vec![Ok(a), Ok(b)], 50, 3).unwrap().len(), 4);
     }
 
     #[test]

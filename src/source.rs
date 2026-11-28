@@ -8,6 +8,22 @@ use traintime_core::UpstreamError;
 
 use crate::AppState;
 
+/// Fetches a station's list again once the response has gone, and caches it,
+/// so the next request reads it fresh.
+pub fn refresh_after_response(state: &AppState, region: &'static Region, id: &str, key: &str, limit: u32) {
+    let (state, id, key) = (state.clone(), id.to_string(), key.to_string());
+    let ctx = state.ctx.clone();
+    ctx.wait_until(async move {
+        match fetch_departures_for(&state, region, &id, limit).await {
+            Ok(fetched) => {
+                let json = serde_json::to_string(&fetched).unwrap_or_default();
+                crate::cache::put(&key, &json, state.cache_ttl).await;
+            }
+            Err(e) => worker::console_log!("REFRESH {} failed: {}", key, e),
+        }
+    });
+}
+
 /// Departures for a station from its region's source.
 pub async fn fetch_departures_for(
     state: &AppState,

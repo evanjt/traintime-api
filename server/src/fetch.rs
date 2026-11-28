@@ -88,6 +88,32 @@ impl<E: Clone + From<UpstreamError>> Inflight<E> {
     }
 }
 
+impl<E: Clone + From<UpstreamError> + Send + Sync + 'static> Inflight<E> {
+    /// `cached`, except a stale entry whose age `refresh` accepts is answered
+    /// at once and fetched again in a task the response does not wait on.
+    pub async fn cached_or_refreshing<R, F, Fut>(&self, cache: &Cache, key: &str, ttl: u64, refresh: R, fetch: F) -> Fetched<E>
+    where
+        R: FnOnce(u64) -> bool,
+        F: FnOnce() -> Fut + Send + 'static,
+        Fut: Future<Output = Result<String, E>> + Send + 'static,
+    {
+        if let Some(v) = cache.lookup(key).await {
+            return Fetched::Cached(v);
+        }
+        if let Some((v, age)) = cache.get_stale(key) {
+            if refresh(age) {
+                println!("REFRESH {key} {age}s");
+                let (inflight, cache, key) = (self.clone(), cache.clone(), key.to_string());
+                tokio::spawn(async move {
+                    inflight.cached(&cache, &key, ttl, fetch).await;
+                });
+                return Fetched::Cached(v);
+            }
+        }
+        self.cached(cache, key, ttl, fetch).await
+    }
+}
+
 fn from_cache<E>(cache: &Cache, key: &str, error: E) -> Fetched<E> {
     if let Some(v) = cache.get(key) {
         return Fetched::Cached(v);
@@ -205,5 +231,37 @@ mod tests {
         for t in tasks {
             assert!(matches!(t.await.unwrap(), Fetched::Failed(UpstreamError::Timeout)));
         }
+    }
+
+    // Scenario: a list past its TTL whose source takes seconds to answer.
+    // Expected behaviour: the request gets the old list at once, and the fetch
+    // it started lands in the cache for the next one.
+    #[tokio::test]
+    async fn a_refreshable_stale_entry_answers_at_once_and_refreshes_behind() {
+        let cache = Cache::default();
+        cache.put_at("k", "old", 0, std::time::Instant::now() - std::time::Duration::from_secs(90));
+        let inflight = Inflight::<Err>::default();
+        let started = std::time::Instant::now();
+        let r = inflight
+            .cached_or_refreshing(&cache, "k", 60, |age| age >= 90, || async {
+                tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+                Ok("new".to_string())
+            })
+            .await;
+        assert!(matches!(r, Fetched::Cached(v) if v == "old"));
+        assert!(started.elapsed() < std::time::Duration::from_millis(100));
+        tokio::time::sleep(std::time::Duration::from_millis(400)).await;
+        assert_eq!(cache.get("k").as_deref(), Some("new"));
+    }
+
+    #[tokio::test]
+    async fn a_stale_entry_the_caller_refuses_is_fetched_in_the_request() {
+        let cache = Cache::default();
+        cache.put_at("k", "old", 0, std::time::Instant::now() - std::time::Duration::from_secs(90));
+        let inflight = Inflight::<Err>::default();
+        let r = inflight
+            .cached_or_refreshing(&cache, "k", 60, |_| false, || async { Ok("new".to_string()) })
+            .await;
+        assert!(matches!(r, Fetched::Fresh(v) if v == "new"));
     }
 }

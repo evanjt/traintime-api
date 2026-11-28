@@ -4,6 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::ojp::FlatDeparture;
+use crate::region::Source;
 
 /// How long after its fetch an entry may still be served on upstream failure.
 pub const STALE_MAX_AGE_SECS: u64 = 300;
@@ -13,6 +14,15 @@ pub const STALE_MAX_AGE_SECS: u64 = 300;
 /// response carries its age. A client that does not read the age would show the
 /// list as live, so without the opt-in the list keeps the short window.
 pub const DEPARTURES_STALE_MAX_AGE_SECS: u64 = 1800;
+
+/// Whether a departures list past its TTL, fetched `age_secs` ago, is served at
+/// once while it is fetched again behind the response. A PTV station takes
+/// seconds to fetch and has no quota to spend, so its next request gets the
+/// refreshed list. OJP keeps fetching in the request, which spends no more of
+/// its quota. Only inside the short window, where a list goes unmarked.
+pub fn serves_while_revalidating(source: Source, age_secs: u64) -> bool {
+    source == Source::Ptv && age_secs <= STALE_MAX_AGE_SECS
+}
 
 /// Whether the `stale` query value opts in to the long departures window.
 pub fn stale_opt_in(value: Option<&str>) -> bool {
@@ -128,6 +138,18 @@ pub fn mark_stale(body: &mut serde_json::Value, fetched_at: Option<i64>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_ptv_list_inside_the_short_window_is_served_while_it_refreshes() {
+        assert!(serves_while_revalidating(Source::Ptv, 61));
+        assert!(serves_while_revalidating(Source::Ptv, STALE_MAX_AGE_SECS));
+        assert!(!serves_while_revalidating(Source::Ptv, STALE_MAX_AGE_SECS + 1));
+    }
+
+    #[test]
+    fn an_ojp_list_is_never_served_while_it_refreshes() {
+        assert!(!serves_while_revalidating(Source::Ojp, 61));
+    }
 
     #[test]
     fn test_classify_fresh_inside_ttl() {

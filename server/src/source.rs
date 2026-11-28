@@ -1,9 +1,35 @@
 use traintime_core::ojp::FlatDeparture;
 use traintime_core::ptv::requests;
 use traintime_core::region::{Region, Source};
-use traintime_core::UpstreamError;
+use traintime_core::{serves_while_revalidating, UpstreamError};
 
+use crate::fetch::Fetched;
 use crate::state::AppState;
+
+/// A station's list from the cache, fetched in the request when missing, or
+/// for a source that allows it, answered stale while it is fetched again.
+pub async fn station_list(
+    state: &AppState,
+    region: &'static Region,
+    id: &str,
+    key: &str,
+    limit: u32,
+) -> Fetched<UpstreamError> {
+    let (st, id) = (state.clone(), id.to_string());
+    state
+        .inflight
+        .cached_or_refreshing(
+            &state.cache,
+            key,
+            state.cache_ttl,
+            |age| serves_while_revalidating(region.source, age),
+            move || async move {
+                let deps = fetch_departures_for(&st, region, &id, limit).await?;
+                Ok(serde_json::to_string(&deps).unwrap_or_default())
+            },
+        )
+        .await
+}
 
 /// Departures for a station from its region's source.
 pub async fn fetch_departures_for(

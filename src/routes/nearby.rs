@@ -2,14 +2,14 @@ use axum::extract::{Query, State};
 use axum::http::StatusCode;
 use axum::response::Response;
 use serde::Deserialize;
-use traintime_core::{departures_on_failure, mark_stale, stale_opt_in, CacheStatus};
+use traintime_core::{departures_on_failure, mark_stale, serves_while_revalidating, stale_opt_in, CacheStatus};
 use wasm_bindgen::JsValue;
 use worker::console_log;
 
 use crate::cache::{self, Cached};
 use crate::ojp::unix_now;
 use traintime_core::ojp::upcoming_from_cache;
-use crate::source::fetch_departures_for;
+use crate::source::{fetch_departures_for, refresh_after_response};
 use crate::routes::respond;
 use crate::AppState;
 use traintime_core::geo::bounding_box;
@@ -103,6 +103,12 @@ pub async fn handle_nearby(
             Cached::Fresh(v) => {
                 console_log!("CACHE HIT {}", cache_key);
                 cache = CacheStatus::Hit;
+                Some(v)
+            }
+            Cached::Stale(v, age) if serves_while_revalidating(region.source, age) => {
+                console_log!("CACHE REFRESH {} {}s", cache_key, age);
+                cache = CacheStatus::Hit;
+                refresh_after_response(&state, region, &id, &cache_key, fetch_limit);
                 Some(v)
             }
             cached => {

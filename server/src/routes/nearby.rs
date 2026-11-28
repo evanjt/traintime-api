@@ -5,7 +5,7 @@ use serde::Deserialize;
 use traintime_core::{departures_on_failure, mark_stale, stale_opt_in, CacheStatus};
 
 use crate::fetch::Fetched;
-use crate::source::fetch_departures_for;
+use crate::source::station_list;
 use crate::routes::departures::unix_now_secs;
 use crate::routes::respond;
 use crate::state::AppState;
@@ -55,13 +55,7 @@ pub async fn handle_nearby(
     if let Some(id) = default_id {
         let region = region_for_station_id(&id);
         let cache_key = format!("departures:{id}:{fetch_limit}");
-        let fetched = state
-            .inflight
-            .cached(&state.cache, &cache_key, state.cache_ttl, || async {
-                let deps = fetch_departures_for(&state, region, &id, fetch_limit).await?;
-                Ok(serde_json::to_string(&deps).unwrap_or_default())
-            })
-            .await;
+        let fetched = station_list(&state, region, &id, &cache_key, fetch_limit).await;
         cache = fetched.cache_status();
         let json = match fetched {
             Fetched::Fresh(v) | Fetched::Cached(v) => Some(v),
