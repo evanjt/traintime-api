@@ -6,7 +6,7 @@ use std::collections::HashMap;
 
 use serde::Deserialize;
 
-use crate::ojp::FlatDeparture;
+use crate::ojp::{journey_id, FlatDeparture};
 use crate::upstream::UpstreamError;
 
 pub const PTV_ENDPOINT: &str = "https://timetableapi.ptv.vic.gov.au";
@@ -237,6 +237,7 @@ where
                 .and_then(|run| non_empty(&run.status))
                 .is_some_and(|status| status.eq_ignore_ascii_case("cancelled"));
             let number = route.and_then(Route::line).unwrap_or_default();
+            let kind = route.and_then(|r| r.route_type).unwrap_or(route_type);
             // The run's destination is a stop name with a stop number, so the
             // direction name is shown and the run is only the fallback.
             let to = d
@@ -252,7 +253,7 @@ where
             });
             Some(FlatDeparture {
                 to,
-                category: category(route.and_then(|r| r.route_type).unwrap_or(route_type)).to_string(),
+                category: category(kind).to_string(),
                 number,
                 departure: (scheduled_ms / 1000.0) as i64,
                 delay,
@@ -261,6 +262,8 @@ where
                 train_number: None,
                 operator_ref: None,
                 cancelled,
+                // A run ref is unique within its mode, so the mode joins it.
+                id: d.run_ref.as_deref().map(|run| journey_id(&format!("{kind}|{run}"))),
             })
         })
         .collect();
@@ -469,6 +472,20 @@ mod tests {
         parse_departures(&json, 0, iso_to_ms).unwrap().remove(0)
     }
 
+    #[test]
+    fn a_run_keeps_its_id_from_fetch_to_fetch() {
+        let first = with_run_status("scheduled");
+        let later = with_run_status("cancelled");
+
+        assert_eq!(first.id, Some(journey_id("0|7001")));
+        assert_eq!(later.id, first.id);
+    }
+
+    #[test]
+    fn a_departure_without_a_run_has_no_id() {
+        assert_eq!(parse_departures(&one_route(r#"{"route_type": 1, "route_number": "16"}"#), 0, iso_to_ms).unwrap()[0].id, None);
+    }
+
     // Scenario: a cancelled metro run, which include_cancelled asks PTV to return.
     // Expected behaviour: the row carries cancelled, a scheduled run does not.
     #[test]
@@ -593,6 +610,7 @@ mod tests {
             train_number: None,
             operator_ref: None,
             cancelled: false,
+            id: None,
         }
     }
 

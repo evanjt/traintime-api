@@ -33,7 +33,7 @@ pub use geo::{bounding_box, haversine_distance, MAX_DISTANCE, MAX_PER_MODE};
 pub use region::{region_for_point, region_for_station_id, Bounds, Region, Source, REGIONS, VICTORIA};
 pub use reqlog::{format_line, route_template, CacheStatus};
 pub use ojp::{
-    build_stop_event_request_xml, drop_departed, parse_stop_events, FlatDeparture, OJP_ENDPOINT,
+    build_stop_event_request_xml, drop_departed, journey_id, parse_stop_events, FlatDeparture, OJP_ENDPOINT,
 };
 pub use stations::{default_station_id, group_nearby, ModeGroups, NearbyStation, Station};
 pub use upstream::{ErrorResponse, UpstreamError, RETRY_AFTER_SECS, UPSTREAM_UNAVAILABLE};

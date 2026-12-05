@@ -180,6 +180,7 @@ mod tests {
             train_number: None,
             operator_ref: None,
             cancelled: false,
+            id: None,
         }
     }
 

@@ -197,6 +197,7 @@ fn departure(number: &str, to: &str, departure: i64) -> FlatDeparture {
         train_number: None,
         operator_ref: None,
         cancelled: false,
+        id: None,
     }
 }
 

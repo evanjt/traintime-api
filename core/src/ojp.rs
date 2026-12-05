@@ -25,10 +25,27 @@ pub struct FlatDeparture {
     /// which the apps read as running.
     #[serde(default, skip_serializing_if = "is_false")]
     pub cancelled: bool,
+    /// The upstream trip, hashed by `journey_id`, so an app can follow one run
+    /// across fetches. Omitted when upstream names none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub id: Option<u32>,
 }
 
 fn is_false(value: &bool) -> bool {
     !*value
+}
+
+/// A trip's upstream reference as a 31-bit integer (FNV-1a), the same on every
+/// fetch and every build. An integer rather than the reference itself keeps the
+/// field to one inline number on a watch's heap, and a board of fifty rows
+/// colliding in 31 bits is a one in a million chance.
+pub fn journey_id(reference: &str) -> u32 {
+    let mut hash: u32 = 0x811c_9dc5;
+    for byte in reference.bytes() {
+        hash ^= u32::from(byte);
+        hash = hash.wrapping_mul(0x0100_0193);
+    }
+    hash & 0x7fff_ffff
 }
 
 /// How long past its effective time a departure stays on the board.
@@ -240,6 +257,7 @@ where
             .map(|eq| eq != &planned_quay)
             .unwrap_or(false);
 
+        let id = journey_key.as_deref().map(journey_id);
         events.push((
             journey_key,
             FlatDeparture {
@@ -253,6 +271,7 @@ where
                 train_number,
                 operator_ref,
                 cancelled,
+                id,
             },
         ));
     }
@@ -402,6 +421,49 @@ mod tests {
         ]);
 
         assert_eq!(rows.len(), 2);
+    }
+
+    #[test]
+    fn the_id_is_32_bit_fnv_1a_folded_to_31_bits() {
+        assert_eq!(journey_id(""), 0x811c_9dc5 & 0x7fff_ffff);
+        assert_eq!(journey_id("a"), 0x640c_292c);
+    }
+
+    #[test]
+    fn one_journey_keeps_its_id_from_fetch_to_fetch() {
+        let first = parse(&[event(IR90, DAY, "2026-09-19T10:57:00Z", "2")]);
+        let later = parse(&[event(IR90, DAY, "2026-09-19T10:58:00Z", "3"), event(R91, DAY, "2026-09-19T10:50:00Z", "1")]);
+
+        assert!(first[0].id.is_some());
+        assert_eq!(later.iter().find(|r| r.platform == "3").unwrap().id, first[0].id);
+    }
+
+    #[test]
+    fn two_journeys_or_two_days_of_one_have_different_ids() {
+        let rows = parse(&[
+            event(IR90, DAY, "2026-09-19T10:57:00Z", "2"),
+            event(IR95, DAY, "2026-09-19T11:19:00Z", "2"),
+            event(IR90, "2026-09-20", "2026-09-20T10:57:00Z", "2"),
+        ]);
+
+        assert_ne!(rows[0].id, rows[1].id);
+        assert_ne!(rows[0].id, rows[2].id);
+    }
+
+    #[test]
+    fn a_result_without_a_journey_ref_has_no_id_on_the_wire() {
+        let rows = parse_stop_events(&format!("<OJP>{STOP_EVENT}</OJP>"), |_| 0.0);
+
+        assert_eq!(rows[0].id, None);
+        assert!(!serde_json::to_string(&rows[0]).unwrap().contains("\"id\""));
+    }
+
+    #[test]
+    fn the_id_goes_out_as_a_json_number() {
+        let rows = parse(&[event(IR90, DAY, "2026-09-19T10:57:00Z", "2")]);
+        let json: serde_json::Value = serde_json::to_value(&rows[0]).unwrap();
+
+        assert_eq!(json["id"].as_u64(), rows[0].id.map(u64::from));
     }
 
     // A response without JourneyRef must not collapse into a single row.
