@@ -48,6 +48,10 @@ pub async fn fetch_departures_for(
             )
             .await
         }
+        Source::Nsw => {
+            crate::nsw::fetch_departures(&state.nsw_endpoint, state.nsw_key.as_deref(), region.local_id(stop_ref), limit)
+                .await
+        }
     }
 }
 

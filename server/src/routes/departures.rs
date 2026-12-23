@@ -328,4 +328,90 @@ pub(crate) mod tests {
         assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
         assert_eq!(body, serde_json::json!({ "error": "upstream_unavailable" }));
     }
+
+    const NSW_RAIL: &str = include_str!("../../../core/fixtures/nsw_rail_departures.json");
+
+    // The departure monitor: the recorded Central rail board for stop 200060
+    // asked with the key, 403 for any other key, and every call counted.
+    async fn stub_nsw(status: StatusCode) -> (String, std::sync::Arc<std::sync::atomic::AtomicUsize>) {
+        let calls = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let count = calls.clone();
+        let app = Router::new().route(
+            "/v1/tp/departure_mon",
+            get(move |headers: axum::http::HeaderMap, RawQuery(q): RawQuery| {
+                let count = count.clone();
+                async move {
+                    count.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                    let q = q.unwrap_or_default();
+                    let key_ok = headers.get("authorization").is_some_and(|v| v == "apikey nsw-key");
+                    if status != StatusCode::OK || !key_ok {
+                        return (if key_ok { status } else { StatusCode::FORBIDDEN }, String::new());
+                    }
+                    if q.contains("&name_dm=200060&") {
+                        (StatusCode::OK, NSW_RAIL.to_string())
+                    } else {
+                        (StatusCode::OK, r#"{"locations":[]}"#.to_string())
+                    }
+                }
+            }),
+        );
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+        (format!("http://{addr}"), calls)
+    }
+
+    #[tokio::test]
+    async fn sydney_station_answers_from_the_departure_monitor() {
+        let (endpoint, _) = stub_nsw(StatusCode::OK).await;
+        let state = AppState::for_test("http://127.0.0.1:9/ojp20").with_nsw(&endpoint, "nsw-key");
+
+        let (status, body) = departures_body(state, "au-nsw-200060-train").await;
+
+        assert_eq!(status, StatusCode::OK, "{body}");
+        let rows = body["departures"].as_array().unwrap();
+        assert_eq!(rows.len(), 5);
+        assert_eq!(rows[0]["number"], "T2");
+        assert_eq!(rows[0]["platform"], "17");
+    }
+
+    #[tokio::test]
+    async fn sydney_without_its_key_answers_503_while_bern_answers() {
+        let state = AppState::for_test("http://127.0.0.1:9/ojp20");
+        cached_list(&state, std::time::Duration::ZERO);
+
+        let (status, body) = departures_body(state.clone(), "au-nsw-200060-train").await;
+        assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+        assert_eq!(body, serde_json::json!({ "error": "upstream_unavailable" }));
+
+        let (status, body) = departures_body(state, "8507000").await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(body["departures"].as_array().unwrap().len(), 2);
+    }
+
+    // Scenario: the key is refused at one station.
+    // Expected behaviour: the next station asks nothing upstream for a minute.
+    #[tokio::test]
+    async fn after_a_refused_key_another_station_makes_no_call() {
+        let (endpoint, calls) = stub_nsw(StatusCode::FORBIDDEN).await;
+        let state = AppState::for_test("http://127.0.0.1:9/ojp20").with_nsw(&endpoint, "nsw-key");
+
+        let (status, _) = departures_body(state.clone(), "au-nsw-200060-train").await;
+        assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+        let (status, _) = departures_body(state, "au-nsw-206710-bus").await;
+        assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+
+        assert_eq!(calls.load(std::sync::atomic::Ordering::SeqCst), 1);
+    }
+
+    #[tokio::test]
+    async fn a_malformed_sydney_id_makes_no_call() {
+        let (endpoint, calls) = stub_nsw(StatusCode::OK).await;
+        let state = AppState::for_test("http://127.0.0.1:9/ojp20").with_nsw(&endpoint, "nsw-key");
+
+        let (status, _) = departures_body(state, "au-nsw-200060").await;
+
+        assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+        assert_eq!(calls.load(std::sync::atomic::Ordering::SeqCst), 0);
+    }
 }

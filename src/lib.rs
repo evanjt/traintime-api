@@ -10,6 +10,7 @@ use traintime_core::{auth, format_line, ApiKeys, CacheStatus};
 
 mod cache;
 mod formation;
+mod nsw;
 mod ojp;
 mod ptv;
 mod replica;
@@ -33,6 +34,10 @@ pub struct AppState {
     /// PTV_DEVID and PTV_KEY. Unset, Victorian stations answer 503.
     pub ptv_devid: Option<String>,
     pub ptv_key: Option<String>,
+    /// NSW_ENDPOINT override, for the same reason as OJP_ENDPOINT.
+    pub nsw_endpoint: String,
+    /// NSW_API_KEY. Unset, Sydney stations answer 503.
+    pub nsw_key: Option<String>,
     pub cache_ttl: u64,
     /// Holds a refresh fetched after the response has gone.
     pub ctx: Arc<Context>,
@@ -177,6 +182,11 @@ async fn fetch(req: HttpRequest, env: Env, ctx: Context) -> Result<AxumResponse>
         .unwrap_or_else(|_| traintime_core::ptv::PTV_ENDPOINT.to_string());
     let ptv_devid = optional_secret(&env, "PTV_DEVID");
     let ptv_key = optional_secret(&env, "PTV_KEY");
+    let nsw_endpoint = env
+        .var("NSW_ENDPOINT")
+        .map(|v| v.to_string())
+        .unwrap_or_else(|_| traintime_core::nsw::NSW_ENDPOINT.to_string());
+    let nsw_key = optional_secret(&env, "NSW_API_KEY");
     let cache_ttl = env
         .var("DEPARTURE_CACHE_TTL")
         .ok()
@@ -191,6 +201,8 @@ async fn fetch(req: HttpRequest, env: Env, ctx: Context) -> Result<AxumResponse>
         ptv_endpoint,
         ptv_devid,
         ptv_key,
+        nsw_endpoint,
+        nsw_key,
         cache_ttl,
         ctx: Arc::new(ctx),
     };
@@ -223,6 +235,7 @@ mod tests {
         ("lib.rs", include_str!("lib.rs")),
         ("cache.rs", include_str!("cache.rs")),
         ("formation.rs", include_str!("formation.rs")),
+        ("nsw.rs", include_str!("nsw.rs")),
         ("ojp.rs", include_str!("ojp.rs")),
         ("ptv.rs", include_str!("ptv.rs")),
         ("source.rs", include_str!("source.rs")),

@@ -14,6 +14,7 @@ mod cache;
 mod fetch;
 mod formation;
 mod memcached;
+mod nsw;
 mod ojp;
 mod ptv;
 mod routes;
@@ -206,6 +207,10 @@ async fn run() -> Result<(), String> {
             .unwrap_or_else(|_| traintime_core::ptv::PTV_ENDPOINT.to_string()),
         ptv_devid: std::env::var("PTV_DEVID").ok(),
         ptv_key: std::env::var("PTV_KEY").ok(),
+        nsw_endpoint: std::env::var("NSW_ENDPOINT")
+            .unwrap_or_else(|_| traintime_core::nsw::NSW_ENDPOINT.to_string()),
+        nsw_key: std::env::var("NSW_API_KEY").ok(),
+        nsw_hold: Default::default(),
         cache_ttl: std::env::var("DEPARTURE_CACHE_TTL")
             .ok()
             .and_then(|v| v.parse().ok())

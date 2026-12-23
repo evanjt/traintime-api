@@ -18,11 +18,20 @@ pub const DEPARTURES_STALE_MAX_AGE_SECS: u64 = 1800;
 /// Whether a departures list past its TTL, fetched `age_secs` ago, is served at
 /// once while it is fetched again behind the response. A PTV station takes
 /// seconds to fetch and has no quota to spend, so its next request gets the
-/// refreshed list. OJP keeps fetching in the request, which spends no more of
-/// its quota. Only inside the short window, where a list goes unmarked.
+/// refreshed list. An NSW station takes seconds too, and spends one call of a
+/// daily quota per refresh either way, so it is served for one more minute
+/// only. OJP keeps fetching in the request, which spends no more of its quota.
+/// Every source is named, so a new one cannot get a window by default.
 pub fn serves_while_revalidating(source: Source, age_secs: u64) -> bool {
-    source == Source::Ptv && age_secs <= STALE_MAX_AGE_SECS
+    match source {
+        Source::Ojp => false,
+        Source::Ptv => age_secs <= STALE_MAX_AGE_SECS,
+        Source::Nsw => age_secs <= NSW_REVALIDATE_SECS,
+    }
 }
+
+/// How long after its fetch an NSW list is still served while it refreshes.
+pub const NSW_REVALIDATE_SECS: u64 = 120;
 
 /// Whether the `stale` query value opts in to the long departures window.
 pub fn stale_opt_in(value: Option<&str>) -> bool {
@@ -144,6 +153,13 @@ mod tests {
         assert!(serves_while_revalidating(Source::Ptv, 61));
         assert!(serves_while_revalidating(Source::Ptv, STALE_MAX_AGE_SECS));
         assert!(!serves_while_revalidating(Source::Ptv, STALE_MAX_AGE_SECS + 1));
+    }
+
+    #[test]
+    fn an_nsw_list_is_served_while_it_refreshes_up_to_two_minutes() {
+        assert!(serves_while_revalidating(Source::Nsw, 61));
+        assert!(serves_while_revalidating(Source::Nsw, 120));
+        assert!(!serves_while_revalidating(Source::Nsw, 121));
     }
 
     #[test]

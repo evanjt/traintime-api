@@ -3,6 +3,7 @@
 //! class of service excluded upstream.
 
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde::Deserialize;
 
@@ -68,6 +69,45 @@ pub fn authorization(key: Option<String>) -> Result<String, UpstreamError> {
     match key.filter(|k| !k.is_empty()) {
         Some(key) => Ok(format!("apikey {key}")),
         None => Err(UpstreamError::Unreachable("NSW_API_KEY not set".into())),
+    }
+}
+
+/// The URL for a local station id, refused before any call unless it is a stop
+/// and a known mode.
+pub fn request(endpoint: &str, local_id: &str) -> Result<String, UpstreamError> {
+    parse_local_id(local_id)
+        .and_then(|(stop, mode)| departures_url(endpoint, stop, mode))
+        .ok_or_else(|| UpstreamError::Unparseable(format!("not an NSW station id: {local_id}")))
+}
+
+/// How long every NSW call waits after the key is refused or rate limited.
+/// Asking again at once spends the quota and keeps the limit in place.
+pub const HOLD_MS: u64 = 60_000;
+
+/// The time NSW calls may resume, shared by every request a process serves.
+#[derive(Debug, Default)]
+pub struct Hold(AtomicU64);
+
+impl Hold {
+    /// No hold, for a process-wide static.
+    pub const fn new() -> Self {
+        Hold(AtomicU64::new(0))
+    }
+
+    /// An outage while held, so no call is made.
+    pub fn check(&self, now_ms: u64) -> Result<(), UpstreamError> {
+        if now_ms < self.0.load(Ordering::Relaxed) {
+            Err(UpstreamError::Unreachable("NSW calls held after a refused key or rate limit".into()))
+        } else {
+            Ok(())
+        }
+    }
+
+    /// Records an answer's status, holding calls after 401, 403 or 429.
+    pub fn note(&self, status: u16, now_ms: u64) {
+        if matches!(status, 401 | 403 | 429) {
+            self.0.store(now_ms + HOLD_MS, Ordering::Relaxed);
+        }
     }
 }
 
@@ -491,6 +531,34 @@ mod tests {
             let other = BUS.replacen(r#""class": 5"#, &format!(r#""class": {class}"#), 1);
             assert_eq!(parse(&other).len(), 3, "class {class}");
         }
+    }
+
+    #[test]
+    fn a_refused_key_or_rate_limit_holds_every_call_for_a_minute() {
+        for status in [401, 403, 429] {
+            let hold = Hold::default();
+            assert!(hold.check(1_000).is_ok());
+            hold.note(status, 1_000);
+            assert!(hold.check(1_000).is_err(), "{status}");
+            assert!(hold.check(60_999).is_err(), "{status}");
+            assert!(hold.check(61_000).is_ok(), "{status}");
+        }
+    }
+
+    #[test]
+    fn other_answers_do_not_hold() {
+        let hold = Hold::default();
+        for status in [200, 404, 500, 502, 503] {
+            hold.note(status, 1_000);
+            assert!(hold.check(1_001).is_ok(), "{status}");
+        }
+    }
+
+    #[test]
+    fn request_refuses_an_id_that_is_not_a_stop_and_mode() {
+        assert!(request("http://stub", "200060-train").unwrap().contains("&name_dm=200060&"));
+        assert!(request("http://stub", "200060").is_err());
+        assert!(request("http://stub", "200060-coach").is_err());
     }
 
     #[test]

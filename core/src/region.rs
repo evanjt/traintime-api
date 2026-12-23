@@ -6,6 +6,7 @@
 pub enum Source {
     Ojp,
     Ptv,
+    Nsw,
 }
 
 /// Coverage box in degrees, inclusive on every edge.
@@ -63,8 +64,19 @@ pub const VICTORIA: Region = Region {
     formation: false,
 };
 
+/// Sydney with the Blue Mountains, the Central Coast, Newcastle and Wollongong.
+/// Canberra falls outside the box.
+pub const NEW_SOUTH_WALES: Region = Region {
+    id: "au-nsw",
+    bounds: Bounds { lat_min: -35.00, lat_max: -32.00, lon_min: 149.50, lon_max: 152.25 },
+    timezone: "Australia/Sydney",
+    id_prefix: "au-nsw-",
+    source: Source::Nsw,
+    formation: false,
+};
+
 /// Switzerland stays first: it is the fallback for any id no prefix claims.
-pub static REGIONS: &[Region] = &[SWITZERLAND, VICTORIA];
+pub static REGIONS: &[Region] = &[SWITZERLAND, VICTORIA, NEW_SOUTH_WALES];
 
 pub fn region_for_station_id(id: &str) -> &'static Region {
     region_for_station_id_in(REGIONS, id)
@@ -126,9 +138,26 @@ mod tests {
     }
 
     #[test]
-    fn bern_is_switzerland_and_sydney_is_nowhere() {
+    fn bern_is_switzerland_and_canberra_is_nowhere() {
         assert_eq!(region_for_point(46.9480, 7.4474).map(|r| r.id), Some("ch"));
-        assert_eq!(region_for_point(-33.8688, 151.2093), None);
+        assert_eq!(region_for_point(-35.2809, 149.1300), None);
+    }
+
+    #[test]
+    fn central_and_newcastle_are_new_south_wales() {
+        assert_eq!(region_for_point(-33.8832, 151.2070).map(|r| r.id), Some("au-nsw"));
+        assert_eq!(region_for_point(-32.9249, 151.7562).map(|r| r.id), Some("au-nsw"));
+        assert_eq!(region_for_point(-37.8213, 145.0364).map(|r| r.id), Some("au-vic"));
+    }
+
+    #[test]
+    fn nsw_ids_go_to_the_nsw_source_without_formation() {
+        let r = region_for_station_id("au-nsw-200060-train");
+        assert_eq!(r.id, "au-nsw");
+        assert_eq!(r.source, Source::Nsw);
+        assert_eq!(r.timezone, "Australia/Sydney");
+        assert!(!r.formation);
+        assert_eq!(r.local_id("au-nsw-200060-train"), "200060-train");
     }
 
     #[test]

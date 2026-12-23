@@ -27,6 +27,12 @@ pub struct AppState {
     /// PTV_DEVID and PTV_KEY. Unset, Victorian stations answer 503.
     pub ptv_devid: Option<String>,
     pub ptv_key: Option<String>,
+    /// NSW_ENDPOINT override, for the same reason as OJP_ENDPOINT.
+    pub nsw_endpoint: String,
+    /// NSW_API_KEY. Unset, Sydney stations answer 503.
+    pub nsw_key: Option<String>,
+    /// Shared by every request, so a refused key stops all NSW calls at once.
+    pub nsw_hold: Arc<traintime_core::nsw::Hold>,
     pub cache_ttl: u64,
     pub api_keys: Arc<ApiKeys>,
     /// Unix seconds now. Rows past their time are dropped against it.
@@ -54,6 +60,9 @@ impl AppState {
             ptv_endpoint: "http://127.0.0.1:9".to_string(),
             ptv_devid: None,
             ptv_key: None,
+            nsw_endpoint: "http://127.0.0.1:9".to_string(),
+            nsw_key: None,
+            nsw_hold: Arc::default(),
             cache_ttl: 60,
             api_keys: Arc::new(ApiKeys::parse(Some("test-key"), None).unwrap()),
             // The epoch, so recorded fixtures are never past their time.
@@ -70,6 +79,12 @@ impl AppState {
         self.ptv_endpoint = endpoint.to_string();
         self.ptv_devid = Some(devid.to_string());
         self.ptv_key = Some(key.to_string());
+        self
+    }
+
+    pub fn with_nsw(mut self, endpoint: &str, key: &str) -> Self {
+        self.nsw_endpoint = endpoint.to_string();
+        self.nsw_key = Some(key.to_string());
         self
     }
 
