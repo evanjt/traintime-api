@@ -1,0 +1,287 @@
+{
+ "systemMessages": [],
+ "locations": [
+  {
+   "id": "200060",
+   "name": "Central Station, Sydney",
+   "disassembledName": "Central Station",
+   "type": "stop",
+   "matchQuality": 100000,
+   "isBest": true
+  }
+ ],
+ "stopEvents": [
+  {
+   "isCancelled": true,
+   "realtimeStatus": [
+    "TRIP_CANCELLED",
+    "MONITORED"
+   ],
+   "departureTimePlanned": "2026-12-20T10:47:00Z",
+   "location": {
+    "id": "2000447",
+    "name": "Central Station, Central Chalmers Street Light Rail, Sydney",
+    "disassembledName": "Central Station, Central Chalmers Street Light Rail, Sydney",
+    "type": "platform",
+    "properties": {
+     "stopId": "10101100",
+     "platform": "LR1",
+     "platformName": "Central Chalmers Street Light Rail",
+     "plannedPlatformName": "Central Chalmers Street Light Rail"
+    }
+   },
+   "transportation": {
+    "id": "nsw:780L3: :H:sj2",
+    "name": "Sydney Light Rail Network L3 Kingsford Line",
+    "disassembledName": "L3",
+    "number": "L3 Kingsford Line",
+    "description": "Circular Quay to Juniors Kingsford",
+    "product": {
+     "class": 4,
+     "name": "Sydney Light Rail Network"
+    },
+    "destination": {
+     "id": "10101617",
+     "name": "Juniors Kingsford",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "WheelchairAccess": "true",
+    "RealtimeTripId": "47344-70581:1000",
+    "AVMSTripID": "47344-70581:1000"
+   },
+   "infos": [
+    {
+     "timestamps": {
+      "creation": "2026-12-13T10:39:00Z"
+     },
+     "priority": "low",
+     "id": "ems-83491",
+     "version": 1,
+     "type": "infrastructure",
+     "properties": {
+      "publisher": "ems.comm.addinfo",
+      "infoType": "infrastructure",
+      "appliesTo": "departingArriving",
+      "stopIDglobalID": "200060",
+      "smsText": "Central Station Escalator 3 between the concourse and the southern end of Platforms 24 & 25 is not available",
+      "speechText": "At Central Station Escalator 3 between the concourse and the southern end of Platforms 24 & 25 is temporarily out of service.\n\nIf you need help, ask staff or phone 02 9379 1777."
+     },
+     "infoLinks": [
+      {
+       "urlText": "Central Station Escalator 3 between the concourse and the southern end of Platforms 24 & 25 is not available",
+       "url": "https://transportnsw.info/alerts/details#/ems-83491",
+       "content": "At Central Station Escalator 3 between the concourse and the southern end of Platforms 24 & 25 is temporarily out of service.\n\nIf you need help, ask staff or phone 02 9379 1777.",
+       "subtitle": "Central Station Escalator 3 between the concourse and the southern end of Platforms 24 & 25 is not available",
+       "smsText": "Central Station Escalator 3 between the concourse and the southern end of Platforms 24 & 25 is not available",
+       "speechText": "At Central Station Escalator 3 between the concourse and the southern end of Platforms 24 & 25 is temporarily out of service.\n\nIf you need help, ask staff or phone 02 9379 1777."
+      }
+     ],
+     "urlText": "Central Station Escalator 3 between the concourse and the southern end of Platforms 24 & 25 is not available",
+     "url": "https://transportnsw.info/alerts/details#/ems-83491",
+     "content": "At Central Station Escalator 3 between the concourse and the southern end of Platforms 24 & 25 is temporarily out of service.\n\nIf you need help, ask staff or phone 02 9379 1777.",
+     "subtitle": "Central Station Escalator 3 between the concourse and the southern end of Platforms 24 & 25 is not available"
+    }
+   ]
+  },
+  {
+   "realtimeStatus": [
+    "EXTRA_TRIP",
+    "MONITORED"
+   ],
+   "departureTimePlanned": "2026-12-20T10:47:00Z",
+   "departureTimeEstimated": "2026-12-20T10:49:12Z",
+   "location": {
+    "id": "200060",
+    "name": "Central Station, Central Chalmers Street Light Rail, Sydney",
+    "disassembledName": "Central Station, Central Chalmers Street Light Rail, Sydney",
+    "type": "platform",
+    "properties": {
+     "stopId": "10101100",
+     "platformName": "Central Chalmers Street Light Rail",
+     "plannedPlatformName": "Central Chalmers Street Light Rail"
+    }
+   },
+   "transportation": {
+    "id": "nsw:780L3: :H:sj2",
+    "name": "1001_L3 L3 Kingsford Line",
+    "disassembledName": "L3",
+    "number": "L3 Kingsford Line",
+    "description": "Circular Quay to Juniors Kingsford",
+    "product": {
+     "class": 4,
+     "name": "1001_L3"
+    },
+    "destination": {
+     "id": "10101617",
+     "name": "Juniors Kingsford Light Rail, Kingsford",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "WheelchairAccess": "true",
+    "AVMSTripID": "47344-70581-R:X"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "EXTRA_TRIP",
+    "MONITORED"
+   ],
+   "departureTimePlanned": "2026-12-20T10:54:00Z",
+   "departureTimeEstimated": "2026-12-20T10:58:36Z",
+   "location": {
+    "id": "200060",
+    "name": "Central Station, Central Chalmers Street Light Rail, Sydney",
+    "disassembledName": "Central Station, Central Chalmers Street Light Rail, Sydney",
+    "type": "platform",
+    "properties": {
+     "stopId": "10101100",
+     "platformName": "Central Chalmers Street Light Rail",
+     "plannedPlatformName": "Central Chalmers Street Light Rail"
+    }
+   },
+   "transportation": {
+    "id": "nsw:780L2: :H:sj2",
+    "name": "1001_L2 L2 Randwick Line",
+    "disassembledName": "L2",
+    "number": "L2 Randwick Line",
+    "description": "Circular Quay to Randwick",
+    "product": {
+     "class": 4,
+     "name": "1001_L2"
+    },
+    "destination": {
+     "id": "10101612",
+     "name": "Randwick Light Rail, Randwick",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "WheelchairAccess": "true",
+    "AVMSTripID": "47344-70584-R:X"
+   }
+  },
+  {
+   "isCancelled": true,
+   "realtimeStatus": [
+    "TRIP_CANCELLED",
+    "MONITORED"
+   ],
+   "departureTimePlanned": "2026-12-20T10:54:00Z",
+   "location": {
+    "id": "2000447",
+    "name": "Central Station, Central Chalmers Street Light Rail, Sydney",
+    "disassembledName": "Central Station, Central Chalmers Street Light Rail, Sydney",
+    "type": "platform",
+    "properties": {
+     "stopId": "10101100",
+     "platform": "LR1",
+     "platformName": "Central Chalmers Street Light Rail",
+     "plannedPlatformName": "Central Chalmers Street Light Rail"
+    }
+   },
+   "transportation": {
+    "id": "nsw:780L2: :H:sj2",
+    "name": "Sydney Light Rail Network L2 Randwick Line",
+    "disassembledName": "L2",
+    "number": "L2 Randwick Line",
+    "description": "Circular Quay to Randwick",
+    "product": {
+     "class": 4,
+     "name": "Sydney Light Rail Network"
+    },
+    "destination": {
+     "id": "10101612",
+     "name": "Randwick",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "WheelchairAccess": "true",
+    "RealtimeTripId": "47344-70584:1000",
+    "AVMSTripID": "47344-70584:1000"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "departureTimePlanned": "2026-12-20T11:01:00Z",
+   "departureTimeEstimated": "2026-12-20T11:01:00Z",
+   "location": {
+    "id": "2000257",
+    "name": "Central Station, Central Grand Concourse Light Rail, Sydney",
+    "disassembledName": "Central Station, Central Grand Concourse Light Rail, Sydney",
+    "type": "platform",
+    "properties": {
+     "stopId": "10101100",
+     "platform": "L1",
+     "platformName": "Central Grand Concourse Light Rail",
+     "plannedPlatformName": "Central Grand Concourse Light Rail"
+    }
+   },
+   "transportation": {
+    "id": "nsw:780L1: :H:sj2",
+    "name": "Sydney Light Rail Network L1 Dulwich Hill Line",
+    "disassembledName": "L1",
+    "number": "L1 Dulwich Hill Line",
+    "description": "Central to Dulwich Hill",
+    "product": {
+     "class": 4,
+     "name": "Sydney Light Rail Network"
+    },
+    "destination": {
+     "id": "10101393",
+     "name": "Dulwich Hill",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "WheelchairAccess": "true",
+    "RealtimeTripId": "49193-7281",
+    "AVMSTripID": "49193-7281"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "EXTRA_TRIP",
+    "MONITORED"
+   ],
+   "departureTimePlanned": "2026-12-20T11:02:00Z",
+   "departureTimeEstimated": "2026-12-20T11:05:36Z",
+   "location": {
+    "id": "200060",
+    "name": "Central Station, Central Chalmers Street Light Rail, Sydney",
+    "disassembledName": "Central Station, Central Chalmers Street Light Rail, Sydney",
+    "type": "platform",
+    "properties": {
+     "stopId": "10101100",
+     "platformName": "Central Chalmers Street Light Rail",
+     "plannedPlatformName": "Central Chalmers Street Light Rail"
+    }
+   },
+   "transportation": {
+    "id": "nsw:780L3: :H:sj2",
+    "name": "1001_L3 L3 Kingsford Line",
+    "disassembledName": "L3",
+    "number": "L3 Kingsford Line",
+    "description": "Circular Quay to Juniors Kingsford",
+    "product": {
+     "class": 4,
+     "name": "1001_L3"
+    },
+    "destination": {
+     "id": "10101617",
+     "name": "Juniors Kingsford Light Rail, Kingsford",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "WheelchairAccess": "true",
+    "AVMSTripID": "47344-70586-R:X"
+   }
+  }
+ ]
+}

@@ -11,6 +11,7 @@ pub mod error;
 pub mod favourites;
 pub mod formation;
 pub mod geo;
+pub mod nsw;
 pub mod ojp;
 pub mod ptv;
 pub mod region;

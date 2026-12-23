@@ -1,0 +1,170 @@
+{
+ "systemMessages": [],
+ "locations": [
+  {
+   "id": "206710",
+   "name": "Chatswood Station, Chatswood",
+   "disassembledName": "Chatswood Station",
+   "type": "stop",
+   "matchQuality": 100000,
+   "isBest": true
+  }
+ ],
+ "stopEvents": [
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "departureTimePlanned": "2026-12-20T09:01:00Z",
+   "departureTimeEstimated": "2026-12-20T09:03:12Z",
+   "location": {
+    "id": "206718",
+    "name": "Chatswood Station, Stand B, Chatswood",
+    "disassembledName": "Chatswood Station, Stand B, Chatswood",
+    "type": "platform",
+    "properties": {
+     "stopId": "10101117",
+     "platform": "B",
+     "platformName": "Chatswood Station, Stand B",
+     "plannedPlatformName": "Chatswood Station, Stand B"
+    }
+   },
+   "transportation": {
+    "id": "nsw:17120: :R:sj2",
+    "name": "Sydney Buses Network 120",
+    "disassembledName": "120",
+    "number": "120",
+    "description": "Chatswood to City QVB (Loop Service)",
+    "product": {
+     "class": 5,
+     "name": "Sydney Buses Network"
+    },
+    "destination": {
+     "id": "10101117",
+     "name": "Chatswood via City QVB",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "WheelchairAccess": "true",
+    "RealtimeTripId": "2645008",
+    "AVMSTripID": "2645008"
+   }
+  },
+  {
+   "departureTimePlanned": "2026-12-20T09:06:00Z",
+   "location": {
+    "id": "206718",
+    "name": "Chatswood Station, Stand B, Chatswood",
+    "disassembledName": "Chatswood Station, Stand B, Chatswood",
+    "type": "platform",
+    "properties": {
+     "stopId": "10101117",
+     "platform": "B",
+     "platformName": "Chatswood Station, Stand B",
+     "plannedPlatformName": "Chatswood Station, Stand B"
+    }
+   },
+   "transportation": {
+    "id": "nsw:17115: :R:sj2",
+    "name": "Sydney Buses Network 115",
+    "disassembledName": "115",
+    "number": "115",
+    "description": "Chatswood to North Sydney Station (Loop Service)",
+    "product": {
+     "class": 5,
+     "name": "Sydney Buses Network"
+    },
+    "destination": {
+     "id": "10101117",
+     "name": "Chatswood via North Sydney Station",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "WheelchairAccess": "true",
+    "RealtimeTripId": "2672317"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "departureTimePlanned": "2026-12-20T09:10:00Z",
+   "departureTimeEstimated": "2026-12-20T09:19:24Z",
+   "location": {
+    "id": "206720",
+    "name": "Chatswood Station, Stand A, Chatswood",
+    "disassembledName": "Chatswood Station, Stand A, Chatswood",
+    "type": "platform",
+    "properties": {
+     "stopId": "10101117",
+     "platform": "A",
+     "platformName": "Chatswood Station, Stand A",
+     "plannedPlatformName": "Chatswood Station, Stand A"
+    }
+   },
+   "transportation": {
+    "id": "nsw:29160:X:H:sj2",
+    "name": "Sydney Buses Network 160X",
+    "disassembledName": "160X",
+    "number": "160X",
+    "description": "Chatswood to Dee Why via Frenchs Forest (Express Service)",
+    "product": {
+     "class": 5,
+     "name": "Sydney Buses Network"
+    },
+    "destination": {
+     "id": "10102508",
+     "name": "Dee Why",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "WheelchairAccess": "true",
+    "RealtimeTripId": "2087949",
+    "AVMSTripID": "2087949"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "departureTimePlanned": "2026-12-20T09:12:00Z",
+   "departureTimeEstimated": "2026-12-20T09:12:00Z",
+   "location": {
+    "id": "206761",
+    "name": "Chatswood Station, Victoria Ave, Stand E, Chatswood",
+    "disassembledName": "Chatswood Station, Victoria Ave, Stand E, Chatswood",
+    "type": "platform",
+    "properties": {
+     "stopId": "10101117",
+     "platform": "E",
+     "platformName": "Chatswood Station, Victoria Ave, Stand E",
+     "plannedPlatformName": "Chatswood Station, Victoria Ave, Stand E"
+    }
+   },
+   "transportation": {
+    "id": "nsw:17533: :H:sj2",
+    "name": "Sydney Buses Network 533",
+    "disassembledName": "533",
+    "number": "533",
+    "description": "Chatswood to Sydney Olympic Park via North Ryde & Rhodes",
+    "product": {
+     "class": 5,
+     "name": "Sydney Buses Network"
+    },
+    "destination": {
+     "id": "10101424",
+     "name": "Sydney Olympic Park",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "WheelchairAccess": "true",
+    "RealtimeTripId": "2738298",
+    "AVMSTripID": "2738298"
+   }
+  }
+ ]
+}

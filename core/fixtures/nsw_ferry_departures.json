@@ -1,0 +1,159 @@
+{
+ "systemMessages": [],
+ "locations": [
+  {
+   "id": "200020",
+   "name": "Circular Quay, Sydney",
+   "disassembledName": "Circular Quay",
+   "type": "stop",
+   "matchQuality": 100000,
+   "isBest": true
+  }
+ ],
+ "stopEvents": [
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "departureTimePlanned": "2026-12-20T09:12:00Z",
+   "departureTimeEstimated": "2026-12-20T09:12:00Z",
+   "location": {
+    "id": "2000227",
+    "name": "Circular Quay, Wharf 5, Side A, Sydney",
+    "disassembledName": "Circular Quay, Wharf 5, Side A, Sydney",
+    "type": "platform",
+    "properties": {
+     "stopId": "10101103",
+     "platform": "F5A",
+     "platformName": "Wharf 5, Side A",
+     "plannedPlatformName": "Wharf 5, Side A"
+    }
+   },
+   "transportation": {
+    "id": "nsw:090F4: :H:sj2",
+    "name": "Sydney Ferries Network F4 Pyrmont Bay",
+    "disassembledName": "F4",
+    "number": "F4 Pyrmont Bay",
+    "description": "Circular Quay to Pyrmont Bay",
+    "product": {
+     "class": 9,
+     "name": "Sydney Ferries Network"
+    },
+    "destination": {
+     "id": "10102033",
+     "name": "Pyrmont Bay",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "WheelchairAccess": "true",
+    "RealtimeTripId": "DH2012-OUT-SUN.201226.64.2012",
+    "AVMSTripID": "DH2012-OUT-SUN.201226.64.2012"
+   },
+   "infos": [
+    {
+     "timestamps": {
+      "creation": "2021-11-19T03:09:00Z"
+     },
+     "priority": "veryLow",
+     "id": "ems-160",
+     "version": 19019037,
+     "type": "lineInfo",
+     "properties": {
+      "publisher": "ems.comm.addinfo",
+      "infoType": "lineInfo",
+      "smsText": "Departure or arrival wharf may change at short notice"
+     },
+     "infoLinks": [
+      {
+       "urlText": "Departure or arrival wharf may change at short notice",
+       "url": "https://transportnsw.info/alerts/details#/ems-160",
+       "content": "<div>Please check indicator boards and listen for announcements.</div>",
+       "subtitle": "Departure or arrival wharf may change at short notice",
+       "smsText": "Departure or arrival wharf may change at short notice"
+      }
+     ],
+     "urlText": "Departure or arrival wharf may change at short notice",
+     "url": "https://transportnsw.info/alerts/details#/ems-160",
+     "content": "<div>Please check indicator boards and listen for announcements.</div>",
+     "subtitle": "Departure or arrival wharf may change at short notice"
+    }
+   ]
+  },
+  {
+   "departureTimePlanned": "2026-12-20T09:20:00Z",
+   "location": {
+    "id": "2000212",
+    "name": "Circular Quay, Wharf 2, Side A, Sydney",
+    "disassembledName": "Circular Quay, Wharf 2, Side A, Sydney",
+    "type": "platform",
+    "properties": {
+     "stopId": "10101103",
+     "platform": "F2A",
+     "platformName": "Wharf 2, Side A",
+     "plannedPlatformName": "Wharf 2, Side A"
+    }
+   },
+   "transportation": {
+    "id": "nsw:05MFF: :H:sj2",
+    "name": "Private ferry and fast ferry services MFF Manly Fast Ferry",
+    "disassembledName": "MFF",
+    "number": "MFF Manly Fast Ferry",
+    "description": "Circular Quay to Manly",
+    "product": {
+     "class": 9,
+     "name": "Private ferry and fast ferry services"
+    },
+    "destination": {
+     "id": "10102027",
+     "name": "Manly",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "WheelchairAccess": "true",
+    "RealtimeTripId": "MFF.2MCQ_52_SUWE_4"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "departureTimePlanned": "2026-12-20T09:20:00Z",
+   "departureTimeEstimated": "2026-12-20T09:20:00Z",
+   "location": {
+    "id": "2000223",
+    "name": "Circular Quay, Wharf 4, Side A, Sydney",
+    "disassembledName": "Circular Quay, Wharf 4, Side A, Sydney",
+    "type": "platform",
+    "properties": {
+     "stopId": "10101103",
+     "platform": "F4A",
+     "platformName": "Wharf 4, Side A",
+     "plannedPlatformName": "Wharf 4, Side A"
+    }
+   },
+   "transportation": {
+    "id": "nsw:090F1: :H:sj2",
+    "name": "Sydney Ferries Network F1 Manly",
+    "disassembledName": "F1",
+    "number": "F1 Manly",
+    "description": "Circular Quay to Manly",
+    "product": {
+     "class": 9,
+     "name": "Sydney Ferries Network"
+    },
+    "destination": {
+     "id": "10102027",
+     "name": "Manly",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "WheelchairAccess": "true",
+    "RealtimeTripId": "ML2020-OUT-SUN.201226.64.2020",
+    "AVMSTripID": "ML2020-OUT-SUN.201226.64.2020"
+   }
+  }
+ ]
+}

@@ -1,0 +1,243 @@
+{
+ "systemMessages": [],
+ "locations": [
+  {
+   "id": "200060",
+   "name": "Central Station, Sydney",
+   "disassembledName": "Central Station",
+   "type": "stop",
+   "matchQuality": 100000,
+   "isBest": true
+  }
+ ],
+ "stopEvents": [
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "departureTimePlanned": "2026-12-20T09:07:00Z",
+   "departureTimeEstimated": "2026-12-20T09:07:00Z",
+   "location": {
+    "id": "2000337",
+    "name": "Central Station, Platform 17, Sydney",
+    "disassembledName": "Central Station, Platform 17, Sydney",
+    "type": "platform",
+    "properties": {
+     "stopId": "10101100",
+     "platform": "CE17",
+     "platformName": "Platform 17",
+     "plannedPlatformName": "Platform 17"
+    }
+   },
+   "transportation": {
+    "id": "nsw:020T2: :H:sj2",
+    "name": "Sydney Trains Network T2 Leppington & Inner West Line",
+    "disassembledName": "T2",
+    "number": "T2 Leppington & Inner West Line",
+    "description": "City to Parramatta or Leppington",
+    "product": {
+     "class": 1,
+     "name": "Sydney Trains Network"
+    },
+    "destination": {
+     "id": "10101297",
+     "name": "City Circle via Town Hall",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "WheelchairAccess": "true",
+    "RealtimeTripId": "708S.1247.157.2.B.8.93747640",
+    "AVMSTripID": "708S.1247.157.2.B.8.93747640"
+   },
+   "infos": [
+    {
+     "timestamps": {
+      "creation": "2026-12-13T10:39:00Z"
+     },
+     "priority": "low",
+     "id": "ems-83491",
+     "version": 1,
+     "type": "infrastructure",
+     "properties": {
+      "publisher": "ems.comm.addinfo",
+      "infoType": "infrastructure",
+      "appliesTo": "departingArriving",
+      "stopIDglobalID": "200060",
+      "smsText": "Central Station Escalator 3 between the concourse and the southern end of Platforms 24 & 25 is not available",
+      "speechText": "At Central Station Escalator 3 between the concourse and the southern end of Platforms 24 & 25 is temporarily out of service.\n\nIf you need help, ask staff or phone 02 9379 1777."
+     },
+     "infoLinks": [
+      {
+       "urlText": "Central Station Escalator 3 between the concourse and the southern end of Platforms 24 & 25 is not available",
+       "url": "https://transportnsw.info/alerts/details#/ems-83491",
+       "content": "At Central Station Escalator 3 between the concourse and the southern end of Platforms 24 & 25 is temporarily out of service.\n\nIf you need help, ask staff or phone 02 9379 1777.",
+       "subtitle": "Central Station Escalator 3 between the concourse and the southern end of Platforms 24 & 25 is not available",
+       "smsText": "Central Station Escalator 3 between the concourse and the southern end of Platforms 24 & 25 is not available",
+       "speechText": "At Central Station Escalator 3 between the concourse and the southern end of Platforms 24 & 25 is temporarily out of service.\n\nIf you need help, ask staff or phone 02 9379 1777."
+      }
+     ],
+     "urlText": "Central Station Escalator 3 between the concourse and the southern end of Platforms 24 & 25 is not available",
+     "url": "https://transportnsw.info/alerts/details#/ems-83491",
+     "content": "At Central Station Escalator 3 between the concourse and the southern end of Platforms 24 & 25 is temporarily out of service.\n\nIf you need help, ask staff or phone 02 9379 1777.",
+     "subtitle": "Central Station Escalator 3 between the concourse and the southern end of Platforms 24 & 25 is not available"
+    }
+   ]
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "departureTimePlanned": "2026-12-20T09:07:00Z",
+   "departureTimeEstimated": "2026-12-20T09:07:06Z",
+   "location": {
+    "id": "2000467",
+    "name": "Central Station, Platform 27, Sydney",
+    "disassembledName": "Central Station, Platform 27, Sydney",
+    "type": "platform",
+    "properties": {
+     "stopId": "10101100",
+     "platform": "CE27",
+     "platformName": "Platform 27",
+     "plannedPlatformName": "Platform 27"
+    }
+   },
+   "transportation": {
+    "id": "nsw:030M1: :R:sj2",
+    "name": "Sydney Metro Network M1 Metro North West & Bankstown Line",
+    "disassembledName": "M1",
+    "number": "M1 Metro North West & Bankstown Line",
+    "description": "Tallawong to Bankstown",
+    "product": {
+     "class": 2,
+     "name": "Sydney Metro Network"
+    },
+    "destination": {
+     "id": "10101401",
+     "name": "Bankstown",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "WheelchairAccess": "true",
+    "RealtimeTripId": "0264-001-107-012:1000",
+    "AVMSTripID": "0264-001-107-012:1000"
+   }
+  },
+  {
+   "departureTimePlanned": "2026-12-20T09:12:00Z",
+   "location": {
+    "id": "2000337",
+    "name": "Central Station, Platform 17, Sydney",
+    "disassembledName": "Central Station, Platform 17, Sydney",
+    "type": "platform",
+    "properties": {
+     "stopId": "10101100",
+     "platform": "CE17",
+     "platformName": "Platform 17",
+     "plannedPlatformName": "Platform 17"
+    }
+   },
+   "transportation": {
+    "id": "nsw:020T3: :H:sj2",
+    "name": "Sydney Trains Network T3 Liverpool & Inner West Line",
+    "disassembledName": "T3",
+    "number": "T3 Liverpool & Inner West Line",
+    "description": "City to Liverpool or Lidcombe",
+    "product": {
+     "class": 1,
+     "name": "Sydney Trains Network"
+    },
+    "destination": {
+     "id": "10101289",
+     "name": "City Circle via Town Hall",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "WheelchairAccess": "true",
+    "RealtimeTripId": "702X.1247.157.2.A.8.93750826"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "departureTimePlanned": "2026-12-20T09:18:00Z",
+   "departureTimeEstimated": "2026-12-20T09:18:00Z",
+   "location": {
+    "id": "2000327",
+    "name": "Central Station, Platform 7, Sydney",
+    "disassembledName": "Central Station, Platform 7, Sydney",
+    "type": "platform",
+    "properties": {
+     "stopId": "10101100",
+     "platform": "SD07",
+     "platformName": "Platform 7",
+     "plannedPlatformName": "Platform 7"
+    }
+   },
+   "transportation": {
+    "id": "nsw:02CCN: :H:sj2",
+    "name": "Intercity Trains Network Central Coast & Newcastle Line",
+    "disassembledName": "CCN",
+    "number": "Central Coast & Newcastle Line",
+    "description": "Central to Newcastle via Strathfield or Gordon",
+    "product": {
+     "class": 1,
+     "name": "Intercity Trains Network"
+    },
+    "destination": {
+     "id": "10101165",
+     "name": "Newcastle Interchange via Strathfield",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "WheelchairAccess": "true",
+    "RealtimeTripId": "N679.1247.157.2.D.10.93750508",
+    "AVMSTripID": "N679.1247.157.2.D.10.93750508"
+   }
+  },
+  {
+   "realtimeStatus": [
+    "MONITORED"
+   ],
+   "departureTimePlanned": "2026-12-20T09:29:00Z",
+   "departureTimeEstimated": "2026-12-20T09:29:00Z",
+   "location": {
+    "id": "2000321",
+    "name": "Central Station, Platform 1, Sydney",
+    "disassembledName": "Central Station, Platform 1, Sydney",
+    "type": "platform",
+    "properties": {
+     "stopId": "10101100",
+     "platform": "SD01",
+     "platformName": "Platform 1",
+     "plannedPlatformName": "Platform 1"
+    }
+   },
+   "transportation": {
+    "id": "nsw:76621: :H:sj2",
+    "name": "Regional Trains and Coaches Network 621",
+    "disassembledName": "621",
+    "number": "621",
+    "description": "Central to Melbourne (Southern Cross)",
+    "product": {
+     "class": 1,
+     "name": "Regional Trains and Coaches Network"
+    },
+    "destination": {
+     "id": "10101844",
+     "name": "Southern Cross (Melbourne)",
+     "type": "stop"
+    }
+   },
+   "properties": {
+    "WheelchairAccess": "true",
+    "RealtimeTripId": "ST21.191226.96.X.7.2029",
+    "AVMSTripID": "ST21.191226.96.X.7.2029"
+   }
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "systemMessages": [
+  {
+   "type": "error",
+   "module": "BROKER",
+   "code": -4050,
+   "text": "no serving lines found"
+  }
+ ],
+ "locations": [
+  {
+   "id": "200060",
+   "name": "Central Station, Sydney",
+   "disassembledName": "Central Station",
+   "type": "stop",
+   "matchQuality": 100000,
+   "isBest": true
+  }
+ ]
+}
