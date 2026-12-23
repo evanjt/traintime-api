@@ -249,7 +249,9 @@ where
                 .to_string();
             let delay = d.estimated_departure_utc.as_deref().and_then(|est| {
                 let minutes = ((iso_to_ms(est) - scheduled_ms) / 60000.0).round() as i64;
-                (minutes > 0).then_some(minutes)
+                // Signed: an early run counts down to its real time. Apps
+                // released before early running was sent ignore a negative.
+                (minutes != 0).then_some(minutes)
             });
             Some(FlatDeparture {
                 to,
@@ -426,10 +428,10 @@ mod tests {
         assert_eq!(rows[0].category, "Tram");
         assert_eq!(rows[0].platform, "");
         assert_eq!(rows[0].delay, Some(5));
-        // Running early is not a delay.
+        // Running a minute early is a negative delay.
         assert_eq!(rows[1].number, "16");
         assert_eq!(rows[1].to, "St Kilda Beach");
-        assert_eq!(rows[1].delay, None);
+        assert_eq!(rows[1].delay, Some(-1));
     }
 
     fn one_route(route: &str) -> String {

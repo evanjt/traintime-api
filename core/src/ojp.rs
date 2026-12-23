@@ -13,6 +13,8 @@ pub struct FlatDeparture {
     pub category: String,
     pub number: String,
     pub departure: i64,
+    /// Whole minutes from the planned time, omitted when zero. Negative for an
+    /// early run, which only the Australian sources report.
     pub delay: Option<i64>,
     pub platform: String,
     #[serde(rename = "platformChanged")]

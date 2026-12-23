@@ -284,7 +284,9 @@ where
             let planned_ms = iso_to_ms(planned);
             let delay = e.departure_time_estimated.as_deref().and_then(|est| {
                 let minutes = ((iso_to_ms(est) - planned_ms) / 60000.0).round() as i64;
-                (minutes > 0).then_some(minutes)
+                // Signed: an early run counts down to its real time. Apps
+                // released before early running was sent ignore a negative.
+                (minutes != 0).then_some(minutes)
             });
             let location = e.location.as_ref();
             let board_stop = location.and_then(|l| non_empty(&l.name)).unwrap_or_default();
@@ -466,6 +468,16 @@ mod tests {
         assert_eq!(dee_why.platform, "A");
         assert_eq!(dee_why.delay, Some(9));
         assert_eq!(rows.iter().find(|r| r.number == "533").unwrap().platform, "E");
+    }
+
+    #[test]
+    fn an_early_bus_has_a_negative_delay_and_on_time_has_none() {
+        let early = BUS.replacen("2026-12-20T09:19:24Z", "2026-12-20T09:06:48Z", 1);
+        assert_ne!(early, BUS);
+        let rows = parse(&early);
+        // Planned 09:10, estimated 09:06:48: 3 min 12 s early rounds to 3.
+        assert_eq!(rows.iter().find(|r| r.number == "160X").unwrap().delay, Some(-3));
+        assert_eq!(rows.iter().find(|r| r.number == "533").unwrap().delay, None);
     }
 
     #[test]
