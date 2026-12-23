@@ -9,3 +9,9 @@ Source: Licensed from Public Transport Victoria under a Creative Commons
 Attribution 4.0 International Licence.
 
 Source: https://opendata.transport.vic.gov.au/dataset/gtfs-schedule
+
+stations-au-nsw.json contains data from the Timetables Complete GTFS dataset.
+Source: Transport for NSW, licensed under a Creative Commons Attribution 4.0
+International Licence.
+
+Source: https://opendata.transport.nsw.gov.au/data/dataset/timetables-complete-gtfs
