@@ -36,6 +36,10 @@ pub struct Region {
     pub source: Source,
     /// Whether `/v1/formation` has data for this region's trains.
     pub formation: bool,
+    /// Whether `/v1/nearby` lists the region's stations only to a client that
+    /// names it in `regions`. An app released before the region existed would
+    /// read its stations as Swiss and show their times in the wrong zone.
+    pub opt_in: bool,
 }
 
 impl Region {
@@ -52,6 +56,7 @@ pub const SWITZERLAND: Region = Region {
     id_prefix: "",
     source: Source::Ojp,
     formation: true,
+    opt_in: false,
 };
 
 /// Melbourne's trains and trams. Geelong and Ballarat fall outside the box.
@@ -62,6 +67,7 @@ pub const VICTORIA: Region = Region {
     id_prefix: "au-vic-",
     source: Source::Ptv,
     formation: false,
+    opt_in: false,
 };
 
 /// Sydney with the Blue Mountains, the Central Coast, Newcastle and Wollongong.
@@ -73,6 +79,7 @@ pub const NEW_SOUTH_WALES: Region = Region {
     id_prefix: "au-nsw-",
     source: Source::Nsw,
     formation: false,
+    opt_in: true,
 };
 
 /// Switzerland stays first: it is the fallback for any id no prefix claims.
@@ -96,6 +103,13 @@ pub fn region_for_station_id_in<'a>(regions: &'a [Region], id: &str) -> &'a Regi
         .unwrap_or(&regions[0])
 }
 
+/// Whether `/v1/nearby` lists a station to a client whose `regions` parameter
+/// is `asked`, a comma-separated list of region ids. Unknown ids are ignored.
+pub fn visible_in_nearby(station_id: &str, asked: Option<&str>) -> bool {
+    let region = region_for_station_id(station_id);
+    !region.opt_in || asked.unwrap_or_default().split(',').any(|id| id.trim() == region.id)
+}
+
 pub fn region_for_point_in(regions: &[Region], lat: f64, lon: f64) -> Option<&Region> {
     regions.iter().find(|r| r.bounds.contains(lat, lon))
 }
@@ -111,6 +125,7 @@ mod tests {
         id_prefix: "xx-north-",
         source: Source::Ojp,
         formation: false,
+        opt_in: false,
     };
     const TEST_REGIONS: &[Region] = &[SWITZERLAND, ELSEWHERE];
 
@@ -180,6 +195,26 @@ mod tests {
         assert!(!r.formation);
         assert_eq!(r.local_id("au-vic-1105"), "1105");
         assert_eq!(SWITZERLAND.local_id("8503000"), "8503000");
+    }
+
+    #[test]
+    fn a_sydney_row_is_shown_only_to_a_client_that_names_its_region() {
+        let sydney = "au-nsw-200060-train";
+        assert!(!visible_in_nearby(sydney, None));
+        assert!(!visible_in_nearby(sydney, Some("")));
+        assert!(!visible_in_nearby(sydney, Some("ch,au-vic")));
+        assert!(visible_in_nearby(sydney, Some("au-nsw")));
+        assert!(visible_in_nearby(sydney, Some("ch, au-vic ,au-nsw")));
+        assert!(!visible_in_nearby(sydney, Some("au-nswx,xx")));
+    }
+
+    #[test]
+    fn swiss_and_melbourne_rows_are_always_shown() {
+        for id in ["8507000", "au-vic-1105"] {
+            for asked in [None, Some(""), Some("au-nsw"), Some("junk,,")] {
+                assert!(visible_in_nearby(id, asked), "{id} {asked:?}");
+            }
+        }
     }
 
     #[test]

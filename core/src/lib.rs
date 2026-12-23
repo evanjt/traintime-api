@@ -31,7 +31,7 @@ pub use formation::{
     parse_formation_short_string, FormationError, FormationResult, Wagon, FORMATION_ENDPOINT,
 };
 pub use geo::{bounding_box, haversine_distance, MAX_DISTANCE, MAX_PER_MODE};
-pub use region::{region_for_point, region_for_station_id, Bounds, Region, Source, NEW_SOUTH_WALES, REGIONS, VICTORIA};
+pub use region::{region_for_point, region_for_station_id, visible_in_nearby, Bounds, Region, Source, NEW_SOUTH_WALES, REGIONS, VICTORIA};
 pub use reqlog::{format_line, route_template, CacheStatus};
 pub use ojp::{
     build_stop_event_request_xml, drop_departed, journey_id, parse_stop_events, FlatDeparture, OJP_ENDPOINT,

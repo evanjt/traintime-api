@@ -10,7 +10,7 @@ use crate::routes::departures::unix_now_secs;
 use crate::routes::respond;
 use crate::state::AppState;
 use traintime_core::ojp::upcoming_from_cache;
-use traintime_core::region::region_for_station_id;
+use traintime_core::region::{region_for_station_id, visible_in_nearby};
 use traintime_core::stations::{default_station_id, group_nearby};
 
 #[derive(Deserialize)]
@@ -21,6 +21,9 @@ pub struct NearbyQuery {
     mode: Option<String>,
     /// `1` opts in to a list older than the short window.
     stale: Option<String>,
+    /// Region ids the client can show. A region marked opt-in is listed only
+    /// when named here.
+    regions: Option<String>,
 }
 
 pub async fn handle_nearby(
@@ -41,7 +44,8 @@ pub async fn handle_nearby(
     let opt_in = stale_opt_in(params.stale.as_deref());
 
     let rows = state.db.candidates(lat, lon, query_lower.as_deref());
-    let mut groups = group_nearby(rows.into_iter(), lat, lon);
+    let regions = params.regions.as_deref();
+    let mut groups = group_nearby(rows.into_iter().filter(|s| visible_in_nearby(&s.id, regions)), lat, lon);
 
     // Fetch departures for the default station — prioritize requested mode, then fall back
     // Fetch 50 to share cache key with /v1/departures, but only embed first 20 in response
@@ -100,7 +104,7 @@ mod tests {
     async fn nearby_body(age_secs: u64, stale: Option<&str>) -> serde_json::Value {
         let state = AppState::for_test(&stub_ojp(StatusCode::BAD_GATEWAY).await).with_stations(vec![station()]);
         cached_list(&state, std::time::Duration::from_secs(age_secs));
-        let query = NearbyQuery { lat: Some(46.9), lon: Some(7.4), query: None, mode: None, stale: stale.map(Into::into) };
+        let query = NearbyQuery { lat: Some(46.9), lon: Some(7.4), query: None, mode: None, stale: stale.map(Into::into), regions: None };
         let resp = handle_nearby(State(state), Query(query)).await;
         assert_eq!(resp.status(), StatusCode::OK);
         let body = axum::body::to_bytes(resp.into_body(), usize::MAX).await.unwrap();
@@ -132,5 +136,25 @@ mod tests {
             assert_eq!(body["train"][0]["departures"][0]["to"], "Next", "{opt_in:?}");
             assert!(body.get("stale").is_none() && body.get("fetchedAt").is_none(), "{opt_in:?}");
         }
+    }
+
+    fn central() -> Station {
+        Station { id: "au-nsw-200060-train".into(), name: "Central".into(), lat: -33.8832, lon: 151.2070, mode: "train".into(), route_types: None, stop_ids: None }
+    }
+
+    async fn sydney_trains(regions: Option<&str>) -> usize {
+        let state = AppState::for_test("http://127.0.0.1:9/ojp20").with_stations(vec![central()]);
+        let query = NearbyQuery { lat: Some(-33.8832), lon: Some(151.2070), query: None, mode: None, stale: None, regions: regions.map(Into::into) };
+        let resp = handle_nearby(State(state), Query(query)).await;
+        assert_eq!(resp.status(), StatusCode::OK);
+        let body: serde_json::Value = serde_json::from_slice(&axum::body::to_bytes(resp.into_body(), usize::MAX).await.unwrap()).unwrap();
+        body["train"].as_array().map_or(0, Vec::len)
+    }
+
+    #[tokio::test]
+    async fn sydney_stations_are_listed_only_to_a_client_that_names_the_region() {
+        assert_eq!(sydney_trains(None).await, 0);
+        assert_eq!(sydney_trains(Some("ch,au-vic")).await, 0);
+        assert_eq!(sydney_trains(Some("ch,au-vic,au-nsw")).await, 1);
     }
 }

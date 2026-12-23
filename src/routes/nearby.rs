@@ -13,7 +13,7 @@ use crate::source::{fetch_departures_for, refresh_after_response};
 use crate::routes::respond;
 use crate::AppState;
 use traintime_core::geo::bounding_box;
-use traintime_core::region::region_for_station_id;
+use traintime_core::region::{region_for_station_id, visible_in_nearby};
 use traintime_core::stations::{default_station_id, group_nearby, Station};
 
 #[derive(Deserialize)]
@@ -24,6 +24,9 @@ pub struct NearbyQuery {
     mode: Option<String>,
     /// `1` opts in to a list older than the short window.
     stale: Option<String>,
+    /// Region ids the client can show. A region marked opt-in is listed only
+    /// when named here.
+    regions: Option<String>,
 }
 
 #[worker::send]
@@ -85,7 +88,8 @@ pub async fn handle_nearby(
         }
     };
 
-    let mut groups = group_nearby(rows.iter(), lat, lon);
+    let regions = params.regions.as_deref();
+    let mut groups = group_nearby(rows.iter().filter(|s| visible_in_nearby(&s.id, regions)), lat, lon);
 
     // Fetch departures for the default station — prioritize requested mode, then fall back
     // Fetch 50 to share cache key with /v1/departures, but only embed first 20 in response
